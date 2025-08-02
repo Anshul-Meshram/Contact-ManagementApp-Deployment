@@ -1,0 +1,379 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Contact</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Edit Contact</h2>
+        <form method="POST" action="{{url_for('edit_contact', id=contact[0])}}">
+            <div class="mb-3">
+                <label>Name:</label>
+                <input type="text" class="form-control" name="name" value="{{ contact[1] }}" required>
+            </div>
+            <div class="mb-3">
+                <label>Phone:</label>
+                <input type="text" class="form-control" name="phone" value="{{ contact[2] }}" required>
+            </div>
+            <div class="mb-3">
+                <label>Email:</label>
+                <input type="email" class="form-control" name="email" value="{{ contact[3] }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Update Contact</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edit Contact</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .contact-card {
+        border-radius: 15px;
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        background-color: white;
+        padding: 30px;
+      }
+      .contact-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+      }
+      .page-title {
+        color: #4a5568;
+        font-weight: 700;
+        margin-bottom: 30px;
+        border-bottom: 4px solid #6a11cb;
+        display: inline-block;
+        padding-bottom: 8px;
+      }
+      .form-control {
+        border-radius: 8px;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s;
+      }
+      .form-control:focus {
+        border-color: #6a11cb;
+        box-shadow: 0 0 0 0.25rem rgba(106, 17, 203, 0.25);
+      }
+      .form-control:hover {
+        border-color: #6a11cb;
+      }
+      .form-label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 8px;
+      }
+      .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        padding: 10px 20px;
+        transition: all 0.3s;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+        border: none;
+      }
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #0dcaf0 0%, #0d6efd 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+      .btn-secondary {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border: none;
+      }
+      .btn-secondary:hover {
+        background: linear-gradient(135deg, #495057 0%, #6c757d 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+      .form-group {
+        margin-bottom: 20px;
+        position: relative;
+      }
+      .form-icon {
+        position: absolute;
+        top: 40px;
+        right: 15px;
+        color: #6a11cb;
+      }
+      .action-icon {
+        margin-right: 5px;
+      }
+      .changes-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: #ffc107;
+        color: #212529;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        display: none;
+      }
+      .edit-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .contact-id {
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: bold;
+      }
+      .animated-input {
+        transition: all 0.3s;
+      }
+      .animated-input:focus + label,
+      .animated-input:not(:placeholder-shown) + label {
+        opacity: 0.65;
+        transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="contact-card mb-5">
+            <div class="edit-header">
+              <h2 class="page-title">
+                <i class="fas fa-user-edit me-2"></i>Edit Contact
+              </h2>
+              <span class="contact-id">ID: {{ contact[0] }}</span>
+            </div>
+            <div class="changes-badge" id="changesBadge">Unsaved Changes</div>
+
+            <form
+              method="POST"
+              action="{{url_for('edit_contact', id=contact[0])}}"
+              id="editForm"
+            >
+              <div class="form-group">
+                <label for="name" class="form-label">Full Name:</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control animated-input"
+                    id="name"
+                    name="name"
+                    value="{{ contact[1] }}"
+                    placeholder=" "
+                    required
+                  />
+                  <span class="input-group-text"
+                    ><i class="fas fa-user"></i
+                  ></span>
+                </div>
+                <div class="invalid-feedback">Please provide a name.</div>
+              </div>
+
+              <div class="form-group">
+                <label for="phone" class="form-label">Phone Number:</label>
+                <div class="input-group">
+                  <input
+                    type="text"
+                    class="form-control animated-input"
+                    id="phone"
+                    name="phone"
+                    value="{{ contact[2] }}"
+                    placeholder=" "
+                    required
+                    pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
+                  />
+                  <span class="input-group-text"
+                    ><i class="fas fa-phone"></i
+                  ></span>
+                </div>
+                <small class="form-text text-muted">Format: 123-456-7890</small>
+                <div class="invalid-feedback">
+                  Please provide a valid phone number.
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="email" class="form-label">Email Address:</label>
+                <div class="input-group">
+                  <input
+                    type="email"
+                    class="form-control animated-input"
+                    id="email"
+                    name="email"
+                    value="{{ contact[3] }}"
+                    placeholder=" "
+                  />
+                  <span class="input-group-text"
+                    ><i class="fas fa-envelope"></i
+                  ></span>
+                </div>
+                <div class="invalid-feedback">
+                  Please provide a valid email address.
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-primary" id="updateBtn">
+                  <i class="fas fa-save action-icon"></i>Update Contact
+                </button>
+                <button type="button" class="btn btn-secondary" id="resetBtn">
+                  <i class="fas fa-undo action-icon"></i>Reset
+                </button>
+                <a
+                  href="{{ url_for('index') }}"
+                  class="btn btn-secondary"
+                  id="cancelBtn"
+                >
+                  <i class="fas fa-times action-icon"></i>Cancel
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (() => {
+        "use strict";
+
+        // Store original values
+        const originalValues = {
+          name: "{{ contact[1] }}",
+          phone: "{{ contact[2] }}",
+          email: "{{ contact[3] }}",
+        };
+
+        // Form elements
+        const nameInput = document.getElementById("name");
+        const phoneInput = document.getElementById("phone");
+        const emailInput = document.getElementById("email");
+        const changesBadge = document.getElementById("changesBadge");
+        const resetBtn = document.getElementById("resetBtn");
+
+        // Check for changes in form fields
+        function checkForChanges() {
+          if (
+            nameInput.value !== originalValues.name ||
+            phoneInput.value !== originalValues.phone ||
+            emailInput.value !== originalValues.email
+          ) {
+            changesBadge.style.display = "block";
+          } else {
+            changesBadge.style.display = "none";
+          }
+        }
+
+        // Add event listeners
+        ["input", "change"].forEach((evt) => {
+          nameInput.addEventListener(evt, checkForChanges);
+          phoneInput.addEventListener(evt, checkForChanges);
+          emailInput.addEventListener(evt, checkForChanges);
+        });
+
+        // Reset form to original values
+        resetBtn.addEventListener("click", function () {
+          nameInput.value = originalValues.name;
+          phoneInput.value = originalValues.phone;
+          emailInput.value = originalValues.email;
+          changesBadge.style.display = "none";
+        });
+
+        // Form validation
+        const forms = document.querySelectorAll(".needs-validation");
+        Array.from(forms).forEach((form) => {
+          form.addEventListener(
+            "submit",
+            (event) => {
+              if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+              form.classList.add("was-validated");
+            },
+            false
+          );
+        });
+
+        // Phone number formatting
+        $("#phone").on("input", function () {
+          var number = $(this).val().replace(/[^\d]/g, "");
+          if (number.length > 0) {
+            if (number.length <= 3) {
+              number = number;
+            } else if (number.length <= 6) {
+              number = number.slice(0, 3) + "-" + number.slice(3);
+            } else {
+              number =
+                number.slice(0, 3) +
+                "-" +
+                number.slice(3, 6) +
+                "-" +
+                number.slice(6, 10);
+            }
+            $(this).val(number);
+          }
+          checkForChanges();
+        });
+
+        // Warn user if they try to leave with unsaved changes
+        window.addEventListener("beforeunload", function (e) {
+          if (changesBadge.style.display === "block") {
+            e.preventDefault();
+            e.returnValue =
+              "You have unsaved changes. Are you sure you want to leave?";
+          }
+        });
+
+        // Don't show warning when submitting form
+        document
+          .getElementById("editForm")
+          .addEventListener("submit", function (event) {
+            event.preventDefault(); //Prevent default form submission
+
+            const confirmation = confirm(
+              "Are you sure you want to save changes"
+            );
+            if (confirmation) {
+              window.onbeforeunload = null; //Remove leave site warning
+              this.submit(); //submit the form
+            }
+          });
+
+        // Don't show warning when clicking cancel button
+        document
+          .getElementById("cancelBtn")
+          .addEventListener("click", function () {
+            window.onbeforeunload = null;
+          });
+      })();
+    </script>
+  </body>
+</html>
